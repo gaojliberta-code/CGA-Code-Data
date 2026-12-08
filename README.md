@@ -1,22 +1,41 @@
-# C-GA mineral inversion for Well A, Interval I
+# C-GA Mineral Inversion, Porosity, and TOC Evaluation Workflow
 
-This package illustrates the profile-level constrained genetic algorithm (C-GA) in Section 3.1 and Fig. 3. The supplied example uses the midpoints of the endmember ranges for the five non-fluid components and uses the supplied mineral prior b′ for post-search refinement.
+This repository provides the reproducible Python implementation, frozen reference-well parameter files, and benchmark/synthetic test datasets accompanying our manuscript on integrated well-log evaluation in heterogeneous lacustrine shale reservoirs.
 
-| File | Manuscript reference | Role |
-|---|---|---|
-| `main.py` | Sections 3.1.3–3.1.4, Fig. 3a–e | Runs the forward model and the two-objective genetic search, including depth-block crossover, guided mutation, and local linear programming. |
-| `weak_subspace.py` | Section 3.1.5, Eqs. (18)–(19), Fig. 3f | Refines low-frequency mineral variations along weakly identifiable directions while preserving volume closure and bounds. |
-| `local_transition.py` | Section 3.1.5, Eq. (20), Fig. 3f | Exchanges calcareous and clay fractions locally where measured log gradients support the adjustment. |
-| `SA_Eq1.py` | Section 3.1.2, Eq. (1) | Independently fits the felsic and calcareous prior coefficients using five simulated-annealing seeds and 102 depth-matched XRD samples from Well A. It requires a separate calibration workbook. |
-| `data/` | Section 3.1.1, log inputs | Contains the GR, AC, DEN, and CNL curves and the transform parameters used to evaluate log misfit. |
+## 1. Current Repository Contents (`v1.0.0`)
 
-The binary NumPy archive `data/prior` stores the depth grid (`depth_m`) and b′ (`b_prime_pct`, columns ordered felsic, calcareous, clay, in percent). The logs and prior cover 4150.0–4448.5 m at 0.125 m spacing.
+The current release demonstrates the profile-level constrained genetic algorithm (**C-GA**) for multimineral composition inversion on the benchmark reference interval (**Well A, Interval I**):
 
-## Run the example
+* `main.py`: Main execution script for running the C-GA mineral inversion workflow.
+* `SA_Eq1.py`: Simulated annealing (SA) calibration module for the gamma-ray (GR) affine scaling parameters (S_GR, C_GR).
+* `local_transition.py`: Depth-interval transition and cosine-gated calcareous–clay boundary refinement module.
+* `weak_subspace.py`: Singular-value-decomposition (SVD) weak-subspace regularization and prior-guided projection safeguards (Π_C).
+* `requirements.txt`: Python package dependencies required to run the code.
+* `data/`: Benchmark input logs and frozen reference-well configuration files for Well A, Interval I:
+  * `logs.csv`: Preprocessed conventional well-log curves (`GR`, `AC`, `DEN`, `CNL`).
+  * `log_transform.json`: Frozen GR affine transformation parameters calibrated on the reference interval.
+  * `prior`: Reference-well log-conditioned mineral prior profile (b') used for post-search weak-subspace refinement.
 
-```bash
-python -m pip install -r requirements.txt
-python main.py
-```
+## 2. Quick Start
 
-The default run writes the mineral-volume profiles and reconstructed logs to `results/profile.csv`.
+1. Clone or download this repository and install the required Python packages:
+
+       pip install -r requirements.txt
+
+2. Make sure the `data/` folder is placed in the same directory as `main.py`, then run:
+
+       python main.py
+
+## 3. Ongoing Updates & Upcoming Additions
+
+This repository is actively maintained. Additional modules, frozen parameter files, and test datasets will be uploaded progressively to cover the complete three-stage workflow:
+
+* **Porosity & TOC Evaluation Scripts:** Python implementations for the C-GA-coupled variable-matrix porosity formulation and the mineral-constrained Res_ΔlogR TOC workflow.
+* **Complete Frozen Parameter Configurations (`.json`):** Full frozen endmember response matrices ($\mathbf{A}$), variable-matrix porosity parameters (α, a_N, b_N), and reference-maturity TOC calibration parameters consistent with the reference-well calibrations reported in the manuscript.
+* **Synthetic & Cross-Well Test Datasets:** Additional synthetic test profiles and anonymized interval benchmarks for cross-well transfer verification.
+
+## 4. Data Confidentiality & Citation
+
+Raw well-log and core datasets from Wells A–E are proprietary to the operating oilfield and cannot be publicly released due to confidentiality restrictions. Anonymized validation summary tables are available from the corresponding author upon reasonable academic request.
+
+If you use this code or parameter configuration in your research, please cite our manuscript and the archived Zenodo release DOI listed in the *Data and Code Availability* section.
